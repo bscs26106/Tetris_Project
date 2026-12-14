@@ -1,3 +1,5 @@
+//BSCS26106
+
 #include "picture.h"
 #include "helper.h"
 #include <iostream>
@@ -191,7 +193,71 @@ void copy_piece(char main_cell[][4], char piece[][4]){
     }
 }
 
+void rotate_piece(char main_cell[][4], char board[][10], int main_r, int main_c){
 
+    char temp[4][4]={0};
+
+    int i,j;
+    i=j=0;
+
+    while(i<4){
+        j=0;
+        while(j<4){
+            temp[j][3-i] = main_cell[i][j];
+           j++; 
+        }
+        i++;
+    }
+
+    if (!check_collision(board, temp, main_r, main_c)){
+        copy_piece(main_cell,temp);
+    }
+}
+
+int clear_line(char board[][10]){
+    int r=19;
+    int c;  
+    int i,j;
+    int rows_cleared_count=0;
+
+    while(r>=0){
+        bool full=true;
+        c=0;
+
+        while(c<10){
+            if(board[r][c]==0){
+                full=false;
+                break;
+            }
+            c++;
+        }
+
+        if(full==true){
+            i=r;
+            j=0;
+
+            while(i>0){
+                j=0;
+                while(j<10){
+                    board[i][j]=board[i-1][j];
+                    j++;
+                }
+                i--;
+            }
+            j=0;
+            while(j<10){
+                board[0][j]=0;
+                j++;
+            }
+            rows_cleared_count++;
+        }
+
+        else{
+            r--;
+        }
+    }
+    return rows_cleared_count;
+}
 
 int main() {
     img.W = 300;
@@ -242,6 +308,7 @@ int main() {
 
     char board[20][10]={0};
     char main_cell[4][4]={0};
+    
 
     int i=0;
     int j=0;
@@ -259,6 +326,8 @@ int main() {
     int main_c=3;
     int piece_id;
     int frame_count=0;
+    int score=0;
+    int total_rows_cleared=0;
 
     piece_id = rand() % 7 + 1;
 
@@ -330,9 +399,33 @@ int main() {
 
                 main_r=0;
                 main_c=3;
+
+                int cleared = clear_line(board);
+
+                total_rows_cleared = total_rows_cleared + cleared;
+
+                if(cleared==1){
+                    score=score+100;
+                }
+                else if(cleared==2){
+                    score=score+200;
+                }
+                else if(cleared==3){
+                    score=score+300;
+                }
+                else if(cleared==4){
+                    score=score+400;
+                }
+
+                if(cleared>0){
+                    cout<<"Score: "<<score<<endl;
+                    cout<<"Total rows cleared: "<<total_rows_cleared<<endl;
+                }
+
             }
             frame_count = 0;
         }
+       
 
         
 
@@ -364,6 +457,12 @@ int main() {
             {
                 main_r++;
             }
+        }
+        if (is_key_pressed('W'))
+        {
+            
+            rotate_piece(main_cell, board, main_r, main_c);
+            
         }
 
         draw_board(img,board);
